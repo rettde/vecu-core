@@ -261,8 +261,9 @@ static inline StatusType IncrementCounter(CounterType c) { (void)c; return E_OK;
 static inline StatusType GetCounterValue(CounterType c, TickRefType v) { (void)c; if(v) *v = 0; return E_OK; }
 static inline StatusType GetElapsedValue(CounterType c, TickRefType v, TickRefType e) { (void)c; (void)v; (void)e; return E_OK; }
 
-static inline ApplicationType GetApplicationID(void) { return 0; }
-static inline ApplicationType GetCurrentApplicationID(void) { return 0; }
+extern ApplicationType vecu_os_current_application_id;
+static inline ApplicationType GetApplicationID(void) { return vecu_os_current_application_id; }
+static inline ApplicationType GetCurrentApplicationID(void) { return vecu_os_current_application_id; }
 static inline CoreIdType GetCoreID(void) { return 0; }
 static inline void StartCore(CoreIdType c, StatusType *s) { (void)c; if(s) *s = E_OK; }
 static inline void StartNonAutosarCore(CoreIdType c, StatusType *s) { (void)c; if(s) *s = E_OK; }

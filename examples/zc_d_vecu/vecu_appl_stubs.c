@@ -16,8 +16,6 @@
 /* --- Data symbols (zero-initialized) --- */
 
 uint8_t CanTSyn_PCPartitionConfig[256];
-uint8_t DoIP_PCConfig[256];
-uint8_t EthIf_PCConfig[256];
 uint8_t EthTSyn_PCConfig[256];
 uint8_t IdsM_PCConfig[256];
 uint8_t NvM_BlockDescriptorTable_at[256];
@@ -25,10 +23,7 @@ uint8_t NvM_InternalBuffer_au8[256];
 uint8_t NvM_InternalImmediateDataBuffer[256];
 uint8_t Sbc_30_Raa271084_DeviceConfiguration[256];
 uint8_t Sbc_30_Raa271084_WdgConfig[256];
-uint8_t Sd_PCConfig[256];
-uint8_t SoAd_PCConfig[256];
 uint8_t StbM_PCPartitionConfig[256];
-uint8_t TcpIp_PCConfig[256];
 uint8_t UdpNm_ChannelConfig[256];
 uint8_t UdpNm_PbChannelConfig[256];
 uint8_t UdpNm_PbPncClusterConfigExt[256];
@@ -393,11 +388,6 @@ void Dlt_PreInit(void) { }
 void Dlt_StartOfReception(void) { }
 void Dlt_TpRxIndication(void) { }
 void Dlt_TpTxConfirmation(void) { }
-void DoIP_AllowNonTlsDoIPConnection(void) { }
-void DoIP_Init(void) { }
-void DoIP_MainFunction(void) { }
-void DoIP_Shutdown(void) { }
-void DoIP_TpTransmit(void) { }
 void Dout_S_MainFunction_Core3_10ms(void) { }
 void ESH_ComM_CheckPendingRequests(void) { }
 void EcuM_AL_DriverInitOne(void) { }
@@ -419,19 +409,6 @@ void EcumStateReset(void) { }
 void EcumStateReset_Hard(void) { }
 void EfuseAsicH_Main(void) { }
 void EfuseMstrH_Main(void) { }
-void EthIf_CtrlModeIndication(void) { }
-void EthIf_Init(void) { }
-void EthIf_MainFunctionRx(void) { }
-void EthIf_MainFunctionState(void) { }
-void EthIf_MainFunctionTx(void) { }
-void EthIf_RxIndication(void) { }
-void EthIf_RxQueueProcMainFunction_EthIfRxQueueProcMainFunction_EcucPartition_Core0_QM(void) { }
-void EthIf_RxQueueProcMainFunction_EthIfRxQueueProcMainFunction_EcucPartition_Core2_QM(void) { }
-void EthIf_RxQueueProcMainFunction_EthIfRxQueueProcMainFunction_EcucPartition_Core3_QM(void) { }
-void EthIf_TxConfirmation(void) { }
-void EthIf_TxQueueProcMainFunction_EthIfTxQueueProcMainFunction_EcucPartition_Core0_QM(void) { }
-void EthIf_TxQueueProcMainFunction_EthIfTxQueueProcMainFunction_EcucPartition_Core2_QM(void) { }
-void EthIf_TxQueueProcMainFunction_EthIfTxQueueProcMainFunction_EcucPartition_Core3_QM(void) { }
 void EthSM_GetCurrentComMode(void) { }
 void EthSM_Init(void) { }
 void EthSM_MainFunction(void) { }
@@ -440,7 +417,6 @@ void EthSwt_30_RSwt23_MainFunctionUlSharedMgmtObj(void) { }
 void EthSwt_30_RSwt23_VSwitchInit(void) { }
 void EthTSyn_Init(void) { }
 void EthTSyn_MainFunction(void) { }
-void Eth_30_RSwt23_MainFunction(void) { }
 void Fee_30_FlexNor_Init(void) { }
 void Fee_30_FlexNor_MainFunction(void) { }
 void Fls_30_vMemAccM_TargetAddressAreaId(void) { }
@@ -474,11 +450,6 @@ void Lin_GoToSleepInternal(void) { }
 void Lin_WakeupInternal(void) { }
 void MemIf_MemHwaApis(void) { }
 void MemIf_NumberOfDevices(void) { }
-void NvM_CrcQueueSize_u16(void) { }
-void NvM_EnterCriticalSection(void) { }
-void NvM_ExitCriticalSection(void) { }
-void NvM_JobQueue_at(void) { }
-void NvM_NoOfCrcBytes_u16(void) { }
 void Pout_S_MainFunction_Core3_10ms(void) { }
 void RL78_Handler_Init(void) { }
 void RL78_Handler_MainFunction(void) { }
@@ -507,9 +478,6 @@ void Sbc_30_Raa271084_DioChannel(void) { }
 void Sbc_30_Raa271084_InitConfig(void) { }
 void Sbc_30_Raa271084_SpiChannel(void) { }
 void Sbc_30_Raa271084_SpiSequence(void) { }
-void Sd_Init(void) { }
-void Sd_MainFunction(void) { }
-void Sd_PostInit(void) { }
 void SecurityAccess_SAR_Read_CompareKey(void) { }
 void SecurityAccess_SAR_Read_GetSeed(void) { }
 void SecurityAccess_SAR_Remove_CompareKey(void) { }
@@ -522,18 +490,6 @@ void SenAnIn_S_WakeUp(void) { }
 void SenAnIn_WakeUp(void) { }
 void SenSupIn_S_ASILB_init(void) { }
 void SenSupIn_S_ASILB_main(void) { }
-void SoAd_IfTransmit(void) { }
-void SoAd_Init(void) { }
-void SoAd_MainFunctionRx_SoAdInstance_OS_Application_Core0_QM(void) { }
-void SoAd_MainFunctionRx_SoAdInstance_OS_Application_Core2_QM(void) { }
-void SoAd_MainFunctionRx_SoAdInstance_OS_Application_Core3_QM(void) { }
-void SoAd_MainFunctionState_SoAdInstance_OS_Application_Core0_QM(void) { }
-void SoAd_MainFunctionState_SoAdInstance_OS_Application_Core2_QM(void) { }
-void SoAd_MainFunctionState_SoAdInstance_OS_Application_Core3_QM(void) { }
-void SoAd_MainFunctionTx_SoAdInstance_OS_Application_Core0_QM(void) { }
-void SoAd_MainFunctionTx_SoAdInstance_OS_Application_Core2_QM(void) { }
-void SoAd_MainFunctionTx_SoAdInstance_OS_Application_Core3_QM(void) { }
-void SoAd_TpTransmit(void) { }
 void SomeIpTp_Init(void) { }
 void SomeIpTp_RxIndication(void) { }
 void SomeIpTp_Transmit(void) { }
@@ -568,14 +524,14 @@ void Ssa_Coding_DataServices_VINDataIdentifier_ReadData(void) { }
 void Ssa_Coding_DataServices_VINDataIdentifier_WriteData(void) { }
 void Ssa_Coding_Init(void) { }
 void Ssa_Coding_MainFunction(void) { }
-void Ssa_Coding_ServiceRequestNotification_Confirmation(void) { }
-void Ssa_Coding_ServiceRequestNotification_Indication(void) { }
+uint8 Ssa_Coding_ServiceRequestNotification_Confirmation(uint8 SID, uint8 ReqType, uint16 ConnectionId, uint8 ConfirmationStatus, uint8 ProtocolType, uint16 TesterSourceAddress) { (void)SID; (void)ReqType; (void)ConnectionId; (void)ConfirmationStatus; (void)ProtocolType; (void)TesterSourceAddress; return 0u; }
+uint8 Ssa_Coding_ServiceRequestNotification_Indication(uint8 SID, const uint8* RequestData, uint32 DataSize, uint8 ReqType, uint16 ConnectionId, uint8* ErrorCode, uint8 ProtocolType, uint16 TesterSourceAddress) { (void)SID; (void)RequestData; (void)DataSize; (void)ReqType; (void)ConnectionId; (void)ErrorCode; (void)ProtocolType; (void)TesterSourceAddress; return 0u; }
 void Ssa_Coding_VIN_Receive(void) { }
 void Ssa_Coding_VIN_Receive_Timeout(void) { }
 void Ssa_FvM_Com_ReceiveTickCount(void) { }
 void Ssa_FvM_Com_ReceiveTickCountTimeout(void) { }
-void Ssa_FvM_GetRxFreshness(void) { }
-void Ssa_FvM_GetTxFreshness(void) { }
+uint8 Ssa_FvM_GetRxFreshness(uint16 freshnessValueId, const uint8* truncatedFreshnessValue, uint32 truncatedFreshnessValueLength, uint16 authVerifyAttempts, uint8* freshnessValue, uint32* freshnessValueLength) { (void)freshnessValueId; (void)truncatedFreshnessValue; (void)truncatedFreshnessValueLength; (void)authVerifyAttempts; if (freshnessValue != ((void*)0) && freshnessValueLength != ((void*)0)) { uint32 i; uint32 len = *freshnessValueLength; for (i = 0u; i < len; i++) { freshnessValue[i] = 0u; } } return 0u; }
+uint8 Ssa_FvM_GetTxFreshness(uint16 freshnessValueId, uint8* freshnessValue, uint32* freshnessValueLength) { (void)freshnessValueId; if (freshnessValue != ((void*)0) && freshnessValueLength != ((void*)0)) { uint32 i; uint32 len = *freshnessValueLength; for (i = 0u; i < len; i++) { freshnessValue[i] = 0u; } } return 0u; }
 void Ssa_FvM_Init(void) { }
 void Ssa_FvM_Mainfunction(void) { }
 void Ssa_KeyM_Com_VehicleSharedSecretNotification(void) { }
@@ -704,8 +660,8 @@ void Ssa_RightsM_DataServices_Diagnostic_Authentication_Certificate_Identificati
 void Ssa_RightsM_DiagnosticSessionChangeIndication(void) { }
 void Ssa_RightsM_Init(void) { }
 void Ssa_RightsM_MainFunction(void) { }
-void Ssa_RightsM_ServiceRequestNotification_Confirmation(void) { }
-void Ssa_RightsM_ServiceRequestNotification_Indication(void) { }
+uint8 Ssa_RightsM_ServiceRequestNotification_Confirmation(uint8 SID, uint8 ReqType, uint16 ConnectionId, uint8 ConfirmationStatus, uint8 ProtocolType, uint16 TesterSourceAddress) { (void)SID; (void)ReqType; (void)ConnectionId; (void)ConfirmationStatus; (void)ProtocolType; (void)TesterSourceAddress; return 0u; }
+uint8 Ssa_RightsM_ServiceRequestNotification_Indication(uint8 SID, const uint8* RequestData, uint32 DataSize, uint8 ReqType, uint16 ConnectionId, uint8* ErrorCode, uint8 ProtocolType, uint16 TesterSourceAddress) { (void)SID; (void)RequestData; (void)DataSize; (void)ReqType; (void)ConnectionId; (void)ErrorCode; (void)ProtocolType; (void)TesterSourceAddress; return 0u; }
 void Ssa_SecLog_Init(void) { }
 void Ssa_SecLog_LogEvent_FailedPduMacVerification(void) { }
 void Ssa_SecLog_LogEvent_FailedPduMacVerificationSecureBroadcast(void) { }
@@ -749,17 +705,6 @@ void SwceFuseSigAdpt_Main(void) { }
 void SwoutH_S1E_MainFunction(void) { }
 void TcpIpXcp_Init(void) { }
 void TcpIpXcp_MainFunction(void) { }
-void TcpIp_Init(void) { }
-void TcpIp_MainFunctionRx_EcucPartition_Core0_QM(void) { }
-void TcpIp_MainFunctionRx_EcucPartition_Core2_QM(void) { }
-void TcpIp_MainFunctionRx_EcucPartition_Core3_QM(void) { }
-void TcpIp_MainFunctionState_EcucPartition_Core0_QM(void) { }
-void TcpIp_MainFunctionState_EcucPartition_Core2_QM(void) { }
-void TcpIp_MainFunctionState_EcucPartition_Core3_QM(void) { }
-void TcpIp_MainFunctionTx_EcucPartition_Core0_QM(void) { }
-void TcpIp_MainFunctionTx_EcucPartition_Core2_QM(void) { }
-void TcpIp_MainFunctionTx_EcucPartition_Core3_QM(void) { }
-void TcpIp_Tls_MainFunctionLowPrio(void) { }
 void TscAppl_KeyMCertificateGetCurrentTimeCalloutFunc(void) { }
 void Tsc_Appl_CertificateElementVerificationCallout(void) { }
 void UdpNm_CommState(void) { }

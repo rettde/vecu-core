@@ -77,8 +77,8 @@ unsafe extern "C" fn trampoline_pop_rx(frame: *mut VecuFrame) -> i32 {
     if frame.is_null() {
         return status::INVALID_ARGUMENT;
     }
-    let mut guard = super::LAST_INBOUND.lock().expect("lock");
-    if let Some(inbound) = guard.take() {
+    let mut guard = super::INBOUND_QUEUE.lock().expect("lock");
+    if let Some(inbound) = guard.pop_front() {
         unsafe { *frame = inbound };
         status::OK
     } else {

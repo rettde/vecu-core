@@ -255,12 +255,14 @@ static void test_can_rx_indication(void) {
     uint8_t rx_data[] = {0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08};
     mock_inject_rx(0x200, VECU_BUS_CAN, rx_data, 8);
 
+    VMcal_DispatchRxFrames();
     Can_MainFunction_Read();
     ASSERT_EQ(g_canif_rx_count, 1, "RxIndication count");
     ASSERT_EQ(g_canif_last_rx_id, 0x200, "RxIndication CAN ID");
     ASSERT_EQ(g_canif_last_rx_dlc, 8, "RxIndication DLC");
     ASSERT_MEM_EQ(g_canif_last_rx_data, rx_data, 8, "RxIndication data");
 
+    VMcal_DispatchRxFrames();
     Can_MainFunction_Read();
     ASSERT_EQ(g_canif_rx_count, 1, "no extra RxInd");
 
@@ -327,6 +329,7 @@ static void test_eth_lifecycle(void) {
 
     uint8_t eth_rx[] = {0x11, 0x22, 0x33};
     mock_inject_rx(0, VECU_BUS_ETH, eth_rx, 3);
+    VMcal_DispatchRxFrames();
     Eth_MainFunction();
     ASSERT_EQ(g_ethif_rx_count, 1, "EthIf RxIndication count");
     ASSERT_EQ(g_ethif_last_rx_len, 3, "EthIf RxIndication len");
@@ -471,6 +474,7 @@ static void test_can_e2e_loopback(void) {
     ASSERT_EQ(Can_Write(3, &pdu), E_OK, "E2E: Can_Write");
     ASSERT_EQ(g_rx_count, 1, "E2E: loopback queued");
 
+    VMcal_DispatchRxFrames();
     Can_MainFunction_Read();
     ASSERT_EQ(g_canif_rx_count, 1, "E2E: RxIndication fired");
     ASSERT_EQ(g_canif_last_rx_id, 0x7FF, "E2E: RxIndication CAN ID");

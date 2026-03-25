@@ -112,19 +112,10 @@ void Eth_Receive(uint8 CtrlIdx) {
     (void)CtrlIdx;
     if (g_mode != ETH_MODE_ACTIVE) { return; }
 
-    const vecu_base_context_t* ctx = VMcal_GetCtx();
-    if (ctx == NULL || ctx->pop_rx_frame == NULL) { return; }
-
     vecu_frame_t frame;
-    while (1) {
-        memset(&frame, 0, sizeof(frame));
-        int rc = ctx->pop_rx_frame(&frame);
-        if (rc != VECU_OK) { break; }
-
-        if (frame.bus_type == VECU_BUS_ETH) {
-            uint16 len = (frame.len <= VECU_MAX_FRAME_DATA) ? (uint16)frame.len : VECU_MAX_FRAME_DATA;
-            EthIf_RxIndication(0, 0x0800, FALSE, NULL_PTR, frame.data, len);
-        }
+    while (VMcal_PopRxFrame(VECU_BUS_ETH, &frame) == 0) {
+        uint16 len = (frame.len <= VECU_MAX_FRAME_DATA) ? (uint16)frame.len : VECU_MAX_FRAME_DATA;
+        EthIf_RxIndication(0, 0x0800, FALSE, NULL_PTR, frame.data, len);
     }
 }
 

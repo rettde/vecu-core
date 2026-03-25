@@ -10,9 +10,13 @@
 #define VMCAL_CONTEXT_H
 
 #include "vecu_base_context.h"
+#include "vecu_frame.h"
 
 void VMcal_Init(const vecu_base_context_t* ctx);
 void VMcal_Shutdown(void);
 const vecu_base_context_t* VMcal_GetCtx(void);
+
+void VMcal_DispatchRxFrames(void);
+int  VMcal_PopRxFrame(uint8_t bus_type, vecu_frame_t* frame);
 
 #endif /* VMCAL_CONTEXT_H */

@@ -245,7 +245,11 @@ static void BswCom_Dispatch(void) {
         EthIf_RxQueueProcMainFunction_EthIfRxQueueProcMainFunction_EcucPartition_Core0_QM();
         TcpIp_MainFunctionRx_EcucPartition_Core0_QM();
         SoAd_MainFunctionRx_SoAdInstance_OS_Application_Core0_QM();
-        PduR_MainFunction();
+        {
+            extern uint32 vecu_os_current_application_id;
+            vecu_os_current_application_id = 0u;
+            PduR_MainFunction();
+        }
         IpduM_MainFunctionRx_EcucPartition_Core0_QM();
         SecOC_MainFunctionRx_SecOCMainFunctionRx();
         TcpIp_MainFunctionState_EcucPartition_Core0_QM();
@@ -264,7 +268,11 @@ static void BswCom_Dispatch(void) {
         EthIf_RxQueueProcMainFunction_EthIfRxQueueProcMainFunction_EcucPartition_Core0_QM();
         TcpIp_MainFunctionRx_EcucPartition_Core0_QM();
         SoAd_MainFunctionRx_SoAdInstance_OS_Application_Core0_QM();
-        PduR_MainFunction();
+        {
+            extern uint32 vecu_os_current_application_id;
+            vecu_os_current_application_id = 0u;
+            PduR_MainFunction();
+        }
         IpduM_MainFunctionRx_EcucPartition_Core0_QM();
         SecOC_MainFunctionRx_SecOCMainFunctionRx();
         TcpIp_MainFunctionState_EcucPartition_Core0_QM();
@@ -493,7 +501,12 @@ static void BswVeGw_Core2_5ms(void) {
     SoAd_MainFunctionState_SoAdInstance_OS_Application_Core2_QM();
     EthIf_MainFunctionTx();
     EthIf_MainFunctionRx();
-    PduR_MainFunction();
+    {
+        extern uint32 vecu_os_current_application_id;
+        vecu_os_current_application_id = 2u;
+        PduR_MainFunction();
+        vecu_os_current_application_id = 0u;
+    }
     EthIf_TxQueueProcMainFunction_EthIfTxQueueProcMainFunction_EcucPartition_Core2_QM();
     IpduM_MainFunctionTx_EcucPartition_Core2_QM();
     SoAd_MainFunctionTx_SoAdInstance_OS_Application_Core2_QM();
@@ -614,6 +627,10 @@ void VecuBswScheduler_Step(uint64_t tick) {
         BswHighPrio_Core4_Dispatch(); /* Core4 10ms: BswM/Dlt */
     }
 
+    /* Dispatch all inbound RX frames from the runtime into per-bus-type
+     * buffers so CAN and ETH drivers don't compete for the same frames. */
+    VMcal_DispatchRxFrames();
+
     /* Virtual-MCAL CAN driver: Read + Write every tick (matching the
      * LeanScheduler_Bsw_veGw_Core2_QM polling frequency on the real
      * target), Mode + BusOff every 10 ms. */
@@ -626,8 +643,14 @@ void VecuBswScheduler_Step(uint64_t tick) {
     }
 
     /* CanTp requires frequent processing (called in veGwM polling loop
-     * on real target, ~1 ms effective).  Call every tick. */
-    CanTp_MainFunction();
+     * on real target, ~1 ms effective).  Call every tick.
+     * CanTp diagnostic partition is Core2 — set appId accordingly. */
+    {
+        extern uint32 vecu_os_current_application_id;
+        vecu_os_current_application_id = 2u;
+        CanTp_MainFunction();
+        vecu_os_current_application_id = 0u;
+    }
 }
 
 #endif /* VECU_BUILD */

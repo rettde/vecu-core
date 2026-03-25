@@ -87,6 +87,8 @@ set(VECU_INCLUDE_DIRS
     ${GENDATA_DIR}/src
     # Priority 2: SIP _Common (complete AUTOSAR type headers — Eth, Lin, ComStack, …)
     ${BSW_DIR}/_Common/Implementation
+    # Priority 2b: SIP IpBase (inline functions + macros needed by TcpIp/SoAd/DoIP)
+    ${BSW_DIR}/IpBase/Implementation
     # Priority 3: vecu-platform (Os.h, MemMap.h, VX1000.h, Compiler_Cfg.h, Crypto_GeneralTypes.h, …)
     ${VECU_PLATFORM_INC}
     # Priority 4: Project-specific stubs (VttCntrl*.h, *_Cfg.h, MemMap stubs)
@@ -212,8 +214,6 @@ set(GENDATA_EXCLUDE_PATTERNS
     "_Appl_"  "_Cdd_"  "_XcpAppl"  "TestControl"
     # vRpcProxy (no RPC on host)
     "vRpcProxy"
-    # Ethernet stack (replaced by vmcal at driver level)
-    "SoAd"  "TcpIp"  "EthIf"  "EthTSyn"  "IpBase"  "DoIP"
     "Eth_30_Vtt"  "EthSwt_30"  "EthTrcv_30"
     # Non-essential modules
     "IdsM"  "Dlt_"  "MemAcc"  "Mem_30"  "VdpCmRemote"
@@ -224,20 +224,18 @@ set(GENDATA_EXCLUDE_PATTERNS
     "Adc_30"  "Icu_30"  "Gpt_30"  "Pwm_30"  "Spi_30"
     # Application callbacks (provided by project or stubbed)
     "Appl_"  "CustomHardwareModel"  "Stubs_"
-    "VttTraceLog"  "Ssa_"  "veGwM"  "Sd_"
+    "VttTraceLog"  "Ssa_"  "veGwM"
     # MCAL PBcfg (replaced by vmcal)
     "Adc_PBcfg"  "Gpt_PBcfg"  "Icu_PBcfg"  "Pwm_PBcfg"  "Fls_Lcfg"
     # More non-essential
     "Fee_30"  "WdgM"  "WdgIf"  "MemIf"  "UdpNm"
     "CanTSyn"  "StbM"  "CddEthWul"  "DiagMdw"  "LeanScheduler"
     "Sbc_30"  "NvM_MemIf"  "Mem_30_Legacy"  "Mem_30_vRpcProxy"
-    "TcpIp"
     # MCAL driver GenData (vmcal replaces)
     "Can_Lcfg"  "Can_PBcfg"  "Lin_LCfg"  "Lin_PBcfg"
     # Crypto GenData (vhsm_adapter replaces full BSW Crypto_30_vHsm)
     "CryIf_Cfg"  "Crypto_30_vHsm"
-    # NvM_Cfg (compile-time block length checks fail with stub RAM block sizes)
-    "NvM_Cfg"
+    # NvM_Cfg reintegrated — stub RAM blocks provide correct sizes
     # RteAnalyzer stubs (duplicate real BSW symbols)
     "RteAnalyzer"
 )
@@ -254,6 +252,18 @@ message(STATUS "  GenData .c files: ${_gendata_count} (after filtering)")
 # Re-run: bash discover_bsw_sources.sh
 # ===========================================================================
 include(${CMAKE_CURRENT_SOURCE_DIR}/bsw_sources.cmake)
+file(GLOB ETH_STACK_BSW_SOURCES
+    "${BSW_DIR}/EthIf/Implementation/*.c"
+    "${BSW_DIR}/SoAd/Implementation/*.c"
+    "${BSW_DIR}/TcpIp/Implementation/*.c"
+    "${BSW_DIR}/DoIP/Implementation/DoIP.c"
+    "${BSW_DIR}/Sd/Implementation/Sd.c"
+    "${BSW_DIR}/IpBase/Implementation/*.c"
+)
+# Exclude TLS sources (not needed for DoIP diag) and demo/template files
+list(FILTER ETH_STACK_BSW_SOURCES EXCLUDE REGEX "TcpIp_Tls")
+list(FILTER ETH_STACK_BSW_SOURCES EXCLUDE REGEX "_Appl_")
+list(APPEND BSW_SOURCES ${ETH_STACK_BSW_SOURCES})
 list(LENGTH BSW_SOURCES _bsw_count)
 message(STATUS "  BSW .c files:     ${_bsw_count}")
 
@@ -267,6 +277,10 @@ set(APPL_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/vecu_bsw_scheduler.c
     # Det error/runtime/transient callout hooks → vecu log_fn
     ${CMAKE_CURRENT_SOURCE_DIR}/vecu_det_logging.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/vecu_eth_vtt_shim.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/vecu_net_support_stubs.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/vecu_rtm_data_stubs.c
+    ${PROJECT_ROOT}/Code/Int/NvmBlock.c
 )
 
 # ===========================================================================

@@ -16,6 +16,7 @@ mod bridge;
 #[allow(unsafe_code)]
 mod context;
 
+use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, Ordering};
 use std::sync::Mutex;
 
@@ -36,7 +37,7 @@ static SHM_SIZE: AtomicU32 = AtomicU32::new(0);
 static TX_FRAME_VALID: AtomicBool = AtomicBool::new(false);
 
 static TX_FRAME: Mutex<Option<VecuFrame>> = Mutex::new(None);
-static LAST_INBOUND: Mutex<Option<VecuFrame>> = Mutex::new(None);
+static INBOUND_QUEUE: Mutex<VecDeque<VecuFrame>> = Mutex::new(VecDeque::new());
 
 /// Bridge state: holds the loaded C libraries and callback context.
 static BRIDGE: Mutex<Option<bridge::BridgeLoader>> = Mutex::new(None);
@@ -143,7 +144,7 @@ unsafe extern "C" fn appl_init(ctx: *const VecuRuntimeContext) -> i32 {
     SHM_SIZE.store(ctx.shm_size, Ordering::Release);
     INITIALIZED.store(true, Ordering::Release);
     *TX_FRAME.lock().expect("lock") = None;
-    *LAST_INBOUND.lock().expect("lock") = None;
+    INBOUND_QUEUE.lock().expect("lock").clear();
     TX_FRAME_VALID.store(false, Ordering::Release);
 
     // Try bridge mode; if env vars not set, fall back to echo mode.
@@ -183,10 +184,10 @@ unsafe extern "C" fn appl_step(tick: u64) -> i32 {
         bridge.call_base_step(tick);
         bridge.call_appl_main();
     } else {
-        // Echo mode: echo the last inbound frame back as outbound
-        let inbound_guard = LAST_INBOUND.lock().expect("lock");
-        if let Some(inbound) = &*inbound_guard {
-            let mut out = *inbound;
+        // Echo mode: echo the first inbound frame back as outbound
+        let mut inbound_guard = INBOUND_QUEUE.lock().expect("lock");
+        if let Some(inbound) = inbound_guard.pop_front() {
+            let mut out = inbound;
             out.timestamp = tick;
             *TX_FRAME.lock().expect("lock") = Some(out);
             TX_FRAME_VALID.store(true, Ordering::Release);
@@ -208,7 +209,7 @@ unsafe extern "C" fn appl_push_frame(frame: *const VecuFrame) -> i32 {
     }
     // SAFETY: caller guarantees frame is valid.
     let frame = unsafe { &*frame };
-    *LAST_INBOUND.lock().expect("lock") = Some(*frame);
+    INBOUND_QUEUE.lock().expect("lock").push_back(*frame);
     status::OK
 }
 
@@ -301,7 +302,7 @@ mod tests {
         SHM_SIZE.store(0, Ordering::SeqCst);
         TX_FRAME_VALID.store(false, Ordering::SeqCst);
         *TX_FRAME.lock().unwrap() = None;
-        *LAST_INBOUND.lock().unwrap() = None;
+        INBOUND_QUEUE.lock().unwrap().clear();
     }
 
     fn make_ctx() -> VecuRuntimeContext {

@@ -14,4 +14,10 @@
 #ifndef COMPILER_CFG_H
 #define COMPILER_CFG_H
 
+#if defined(__has_include)
+# if __has_include("_Compiler_Cfg.h")
+#  include "_Compiler_Cfg.h"
+# endif
+#endif
+
 #endif /* COMPILER_CFG_H */

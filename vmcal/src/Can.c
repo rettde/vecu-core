@@ -200,35 +200,26 @@ void Can_MainFunction_Read(void) {
     }
     if (!any_started) { return; }
 
-    const vecu_base_context_t* ctx = VMcal_GetCtx();
-    if (ctx == NULL || ctx->pop_rx_frame == NULL) { return; }
-
     vecu_frame_t frame;
-    while (1) {
-        memset(&frame, 0, sizeof(frame));
-        int rc = ctx->pop_rx_frame(&frame);
-        if (rc != VECU_OK) { break; }
+    while (VMcal_PopRxFrame(VECU_BUS_CAN, &frame) == 0) {
+        uint8 dlc = (frame.len <= 64u) ? (uint8)frame.len : 64u;
 
-        if (frame.bus_type == VECU_BUS_CAN) {
-            uint8 dlc = (frame.len <= 64u) ? (uint8)frame.len : 64u;
+        {
+            char buf[96];
+            snprintf(buf, sizeof(buf),
+                     "vmcal Can: RX id=0x%08X len=%u hohs=%u",
+                     (unsigned)frame.id, (unsigned)dlc, (unsigned)g_num_rx_hohs);
+            can_log(2, buf);
+        }
 
-            {
-                char buf[96];
-                snprintf(buf, sizeof(buf),
-                         "vmcal Can: RX id=0x%08X len=%u hohs=%u",
-                         (unsigned)frame.id, (unsigned)dlc, (unsigned)g_num_rx_hohs);
-                can_log(2, buf);
-            }
-
-            Can_RxIndicationFnType rx_fn = g_rx_indication_fn
-                                            ? g_rx_indication_fn
-                                            : can_default_rx_indication;
-            if (g_num_rx_hohs == 0) {
-                rx_fn(0u, frame.id, dlc, frame.data);
-            } else {
-                for (i = 0; i < g_num_rx_hohs; i++) {
-                    rx_fn(g_rx_hohs[i], frame.id, dlc, frame.data);
-                }
+        Can_RxIndicationFnType rx_fn = g_rx_indication_fn
+                                        ? g_rx_indication_fn
+                                        : can_default_rx_indication;
+        if (g_num_rx_hohs == 0) {
+            rx_fn(0u, frame.id, dlc, frame.data);
+        } else {
+            for (i = 0; i < g_num_rx_hohs; i++) {
+                rx_fn(g_rx_hohs[i], frame.id, dlc, frame.data);
             }
         }
     }

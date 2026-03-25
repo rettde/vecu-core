@@ -11,12 +11,17 @@
 
 #include <stddef.h>
 #include <stdio.h>
+#include "ComStack_Types.h"
 #include "vecu_base_context.h"
 #include "vecu_bsw_scheduler.h"
+#include "ComM_Cfg.h"
+#include "PduR_Cfg.h"
 
 #ifdef VECU_BUILD
 
 #include "VMcal_Context.h"
+
+uint32 vecu_os_current_application_id = 0u;
 
 /* Forward declarations for MICROSAR BSW entry points.
  * These are provided by the real MICROSAR EcuM, SchM, and BswM sources. */
@@ -38,8 +43,18 @@ typedef void (*Can_CtrlModeIndFnType)(uint8 ControllerId, uint8 ControllerMode);
 extern void Can_SetCtrlModeIndicationCallback(Can_CtrlModeIndFnType fn);
 extern void CanIf_ControllerModeIndicationAr403(uint8 ControllerId, uint8 ControllerMode);
 extern void CanIf_Init(const void* ConfigPtr);
+extern void CanTp_PreInit(const void* ConfigPtr);
 extern void CanTp_Init(const void* ConfigPtr);
+extern uint8 CanTp_Initialized;
 
+extern void ComM_PreInit(const void* ConfigPtr);
+extern void PduR_PreInit(const void* ConfigPtr);
+extern void Nm_PreInit(const void* ConfigPtr);
+extern void Dlt_PreInit(const void* ConfigPtr);
+extern void Dcm_Init(const void* ConfigPtr);
+extern void Dcm_ComM_FullComModeEntered(uint8 networkId);
+
+extern uint8 Eth_SetControllerMode(uint8 CtrlIdx, uint8 CtrlMode);
 extern void EthIf_Init(const void* ConfigPtr);
 extern void IpduM_Init(const void* ConfigPtr);
 extern void EthTSyn_Init(const void* ConfigPtr);
@@ -54,6 +69,9 @@ extern void LinIf_Init(const void* ConfigPtr);
 extern void LinTp_Init(const void* ConfigPtr);
 extern void LinSM_Init(const void* ConfigPtr);
 extern void UdpNm_Init(const void* ConfigPtr);
+extern void PduR_Init(const void* ConfigPtr);
+extern void ComM_Init(const void* ConfigPtr);
+extern void Nm_Init(const void* ConfigPtr);
 
 static void microsar_rx_indication(uint16 Hrh, uint32 CanId, uint8 CanDlc,
                                     const uint8* CanSduPtr);
@@ -117,19 +135,46 @@ void (*Base_GetLogFn(void))(uint32_t level, const char* msg) {
 #endif
 
 static void VecuBsw_InitNonCore0Modules(void) {
-    CanIf_Init(NULL);
-    EthIf_Init(NULL);
-    IpduM_Init(NULL);
-    CanTp_Init(NULL);
+    extern uint32 vecu_os_current_application_id;
+
+    vecu_os_current_application_id = 1u; /* OS_Application_Core1_QM */
     LinTrcv_30_Generic_Init_Vtt(NULL);
     LinIf_Init(NULL);
     LinTp_Init(NULL);
     LinSM_Init(NULL);
-    EthSM_Init(NULL);
-    UdpNm_Init(NULL);
+    PduR_Init(NULL);
+    ComM_Init(NULL);
+
+    vecu_os_current_application_id = 2u; /* OS_Application_Core2_QM */
+    EthIf_Init(NULL);
+    CanIf_Init(NULL);
+    IpduM_Init(NULL);
+    PduR_Init(NULL);
+    CanTp_Init(NULL);
     EthTSyn_Init(NULL);
     CanTSyn_Init(NULL);
     Sd_Init(NULL);
+    StbM_Init(NULL);
+    if (g_ctx != NULL && g_ctx->log_fn != NULL) {
+        char buf[96];
+        snprintf(buf, sizeof(buf),
+                 "vecu_microsar_bridge: CanTp_Initialized=%u after PreInit+Init",
+                 (unsigned)CanTp_Initialized);
+        g_ctx->log_fn(2u, buf);
+    }
+
+    vecu_os_current_application_id = 3u; /* OS_Application_Core3_QM */
+    EthSM_Init(NULL);
+    PduR_Init(NULL);
+    Nm_Init(NULL);
+    UdpNm_Init(NULL);
+    ComM_Init(NULL);
+
+    vecu_os_current_application_id = 4u; /* OS_Application_Core4_QM */
+    PduR_Init(NULL);
+    ComM_Init(NULL);
+
+    vecu_os_current_application_id = 0u; /* restore Core0 */
     Sd_PostInit();
     veGwM_PostInit();
 }
@@ -149,6 +194,13 @@ static void VecuCan_ForceStartControllers(void) {
     }
     if (g_ctx != NULL && g_ctx->log_fn != NULL) {
         g_ctx->log_fn(2u, "vecu_microsar_bridge: CAN controllers force-started");
+    }
+}
+
+static void VecuEth_ForceStartController(void) {
+    Eth_SetControllerMode(0u, 1u);
+    if (g_ctx != NULL && g_ctx->log_fn != NULL) {
+        g_ctx->log_fn(2u, "vecu_microsar_bridge: Eth controller force-started (ACTIVE)");
     }
 }
 
@@ -173,7 +225,21 @@ EXPORT void Base_Init(const vecu_base_context_t* ctx) {
      * On the real target the OS calls EcuM_StartupTwo from StartupHook.
      * On vECU we call it explicitly after EcuM_Init returns. */
     EcuM_Init();
+
+    PduR_PreInit(NULL);
+    ComM_PreInit(NULL);
+    Nm_PreInit(NULL);
+    CanTp_PreInit(NULL);
+    Dlt_PreInit(NULL);
+
     EcuM_StartupTwo();
+
+    PduR_Init(NULL);
+    ComM_Init(NULL);
+    Dcm_Init(NULL);
+    Dcm_ComM_FullComModeEntered(ComMConf_ComMChannel_ZC_D_C0_OBD_aqbzjwr9j2emq3wnro0ocheu0_93b0dc90);
+    Nm_Init(NULL);
+
     VecuBswScheduler_Init();
 
     VecuBsw_InitNonCore0Modules();
@@ -183,6 +249,7 @@ EXPORT void Base_Init(const vecu_base_context_t* ctx) {
      * these conditions are not met, so we force-start all 8 CAN
      * controllers and set CanIf PDU channels to ONLINE. */
     VecuCan_ForceStartControllers();
+    VecuEth_ForceStartController();
 
     if (ctx->log_fn != NULL) {
         ctx->log_fn(2u, "vecu_microsar_bridge: Base_Init complete");
